@@ -49,32 +49,19 @@ function CreateBlog() {
       <div className="create-blog-container">
         <h2>Create New Blog</h2>
         <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-          <textarea
-            placeholder="Content"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-          />
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setImage(e.target.files[0])}
-          />
-          <input
-            type="file"
-            accept="video/*"
-            onChange={(e) => setVideo(e.target.files[0])}
-          />
+          <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required/>
+          <textarea placeholder="Content" value={content} onChange={(e) => setContent(e.target.value)} required/>
+
+          <label htmlFor="imageUpload">Upload Image:</label>
+          <input id="imageUpload" type="file" accept="image/*" onChange={(e) => setImage(e.target.files[0])}/>
+
+          <label htmlFor="videoUpload">Upload Video:</label>
+          <input id="videoUpload" type="file" accept="video/*" onChange={(e) => setVideo(e.target.files[0])}/>
+
           <button type="submit">Create Blog</button>
           {error && <p className="error">{error}</p>}
         </form>
+
       </div>
     </Layout>
   );

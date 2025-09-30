@@ -1,16 +1,58 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import "./Register.css";
 
 function Register() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({ username: "", email: "", password: "" });
   const navigate = useNavigate();
+
+  const validateField = (name, value) => {
+    let error = "";
+    if (name === "username") {
+      if (!value.trim()) {
+        error = "Username is required";
+      } else if (value.trim().length < 3) {
+        error = "Username must be at least 3 characters";
+      }
+    } else if (name === "email") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!value.trim()) {
+        error = "Email is required";
+      } else if (!emailRegex.test(value)) {
+        error = "Invalid email address";
+      }
+    } else if (name === "password") {
+      if (!value) {
+        error = "Password is required";
+      } else if (value.length < 6) {
+        error = "Password must be at least 6 characters";
+      }
+    }
+    setFieldErrors((prev) => ({ ...prev, [name]: error }));
+    return error === "";
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    validateField(name, value);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const isUsernameValid = validateField("username", username);
+    const isEmailValid = validateField("email", email);
+    const isPasswordValid = validateField("password", password);
+
+    if (!isUsernameValid || !isEmailValid || !isPasswordValid) {
+      toast.error("Please fix the errors in the form");
+      return;
+    }
+
     try {
       const response = await fetch("http://localhost:8000/register", {
         method: "POST",
@@ -20,13 +62,14 @@ function Register() {
         body: JSON.stringify({ username, email, password }),
       });
       if (response.ok) {
+        toast.success("Registration successful!");
         navigate("/login");
       } else {
         const data = await response.json();
-        setError(data.detail || "Registration failed");
+        toast.error(data.detail || "Registration failed");
       }
     } catch {
-      setError("Registration failed");
+      toast.error("Registration failed");
     }
   };
 
@@ -38,29 +81,17 @@ function Register() {
       <div className="register-container">
         <h2>Register</h2>
       <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
+        <input type="text" name="username" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}
+          onBlur={handleBlur}/>
+        <span>{fieldErrors.username && <p className="error">{fieldErrors.username}</p>}</span>
+        <input type="email" name="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+          onBlur={handleBlur}/>
+        <span>{fieldErrors.email && <p className="error">{fieldErrors.email}</p>}</span>
+        <input type="password" name="password" placeholder="Password" value={password}
           onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          onBlur={handleBlur}/>
+        <span>{fieldErrors.password && <p className="error">{fieldErrors.password}</p>}</span>
         <button type="submit">Register</button>
-        {error && <p className="error">{error}</p>}
       </form>
       <p>
         Already have an account? <a href="/login">Login</a>

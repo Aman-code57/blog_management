@@ -16,7 +16,7 @@
 
 .register-container {
   max-width: 600px;
-  padding: 20px;
+  padding: 40px;
   border: 1px solid #ddd;
   border-radius: 8px;
   background-color: #f9f9f9;
@@ -25,6 +25,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: 25%;
+  height: 500px;
 }
 
 .register-container h2 {
@@ -35,14 +36,22 @@
 .register-container form {
   display: flex;
   flex-direction: column;
+  height: 80%;
 }
 
 .register-container input {
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 16px;
+}
+
+.register-container span {
+  min-height: 20px;
+  display: block;
+  position: relative;
+  overflow: hidden;
 }
 
 .register-container button {
@@ -53,6 +62,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
+  margin-top: 20px;
 }
 
 .register-container button:hover {
@@ -61,8 +71,12 @@
 
 .error {
   color: red;
-  text-align: center;
-  margin-top: 10px;
+  text-align: left !important;
+  font-size: small;
+  position: absolute;
+  top: -20px;
+  left: 0;
+  margin: 0;
 }
 
 .register-container p {

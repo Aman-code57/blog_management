@@ -1,4 +1,3 @@
-/* Container */
 .home-container {
   display: flex;
   flex-direction: column;
@@ -6,8 +5,6 @@
   width: 100vw;
   overflow: hidden;
 }
-
-/* Navbar */
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -51,14 +48,12 @@
   background-color: #003d80;
 }
 
-/* Main content */
 .main-content {
   display: flex;
   flex: 1;
   overflow: hidden;
 }
 
-/* Sidebar */
 .sidebar {
   width: 200px;
   background-color: #f8f9fa;
@@ -96,7 +91,6 @@
   color: white;
 }
 
-/* Content area */
 .content {
   flex: 1;
   padding: 20px;
@@ -104,14 +98,12 @@
   background-color: #fff;
 }
 
-/* Blog Grid */
 .blog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 24px;
 }
 
-/* Blog Card */
 .blog-card {
   background: #fff;
   border-radius: 12px;
@@ -126,8 +118,6 @@
   transform: translateY(-6px);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
 }
-
-/* Blog Image/Video */
 .blog-card img,
 .blog-card video {
   width: 100%;
@@ -135,7 +125,6 @@
   object-fit: cover;
 }
 
-/* Blog Content */
 .blog-content {
   padding: 16px;
   flex-grow: 1;
