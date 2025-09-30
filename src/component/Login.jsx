@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import "./Login.css";
 
@@ -43,7 +44,7 @@ function Login() {
           required
         />
         <button type="submit">Login</button>
-        <h3>Forgot Password?</h3>
+        <Link to="/forgot-password">Forgot Password?</Link>
         {error && <p className="error">{error}</p>}
       </form>
       <p>

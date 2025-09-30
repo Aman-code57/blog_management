@@ -8,6 +8,23 @@ import os
 import shutil
 from typing import Optional
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel as PydanticBaseModel
+from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
+from dotenv import load_dotenv
+
+load_dotenv()
+
+conf = ConnectionConfig(
+    MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
+    MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
+    MAIL_FROM=os.getenv("MAIL_FROM"),
+    MAIL_PORT=int(os.getenv("MAIL_PORT", 587)),
+    MAIL_SERVER=os.getenv("MAIL_SERVER"),
+    MAIL_STARTTLS=True,
+    MAIL_SSL_TLS=False,
+)
+
+mail = FastMail(conf)
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -43,6 +60,21 @@ class BlogCreate(BaseModel):
     content: str
     image_url: Optional[str] = None
     video_url: Optional[str] = None
+
+class SendOTP(BaseModel):
+    email: str
+
+class VerifyOTP(BaseModel):
+    email: str
+    otp: str
+
+class ResetPasswordOTP(BaseModel):
+    reset_token: str
+    new_password: str
+
+class ResetPassword(BaseModel):
+    reset_token: str
+    new_password: str
 
 @app.post("/register")
 def register(user: UserCreate, db: Session = Depends(get_db)):
@@ -161,3 +193,35 @@ def delete_blog(blog_id: int, authorization: str = Header(None), db: Session = D
     db.delete(blog)
     db.commit()
     return {"message": "Blog deleted successfully"}
+
+@app.post("/api/send-otp")
+async def send_otp(request: SendOTP, db: Session = Depends(get_db)):
+    try:
+        result = await auth.send_otp(db, request.email, mail)
+        return {"status": "success", "message": result["message"]}
+    except HTTPException as e:
+        return {"status": "error", "message": e.detail}
+
+@app.post("/api/verify-otp")
+def verify_otp(request: VerifyOTP, db: Session = Depends(get_db)):
+    try:
+        result = auth.verify_otp(db, request.email, request.otp)
+        return {"status": "success", "reset_token": result["reset_token"]}
+    except HTTPException as e:
+        return {"status": "error", "message": e.detail}
+
+@app.post("/api/reset-password-with-otp")
+def reset_password_with_otp(request: ResetPasswordOTP, db: Session = Depends(get_db)):
+    try:
+        result = auth.reset_password_with_otp(db, request.reset_token, request.new_password)
+        return {"status": "success", "message": result["message"]}
+    except HTTPException as e:
+        return {"status": "error", "message": e.detail}
+
+@app.post("/api/reset-password")
+def reset_password(request: ResetPassword, db: Session = Depends(get_db)):
+    try:
+        result = auth.reset_password(db, request.reset_token, request.new_password)
+        return {"status": "success", "message": result["message"]}
+    except HTTPException as e:
+        return {"status": "error", "message": e.detail}

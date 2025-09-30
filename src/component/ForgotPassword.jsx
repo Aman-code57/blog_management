@@ -71,7 +71,7 @@ const ForgotPassword = () => {
           </button>
 
           <div className="links">
-            <Link to="/signin" className="signup-link">
+            <Link to="/login" className="signup-link">
               Back to Sign In
             </Link>
           </div>

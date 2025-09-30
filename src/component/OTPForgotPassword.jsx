@@ -149,7 +149,7 @@ const OTPForgotPassword = () => {
         toast.success("Password reset successfully!");
         // Redirect to sign in page after 2 seconds
         setTimeout(() => {
-          window.location.href = "/signin";
+          window.location.href = "/login";
         }, 2000);
       } else {
         toast.error(data.message || "Failed to reset password");
@@ -186,7 +186,7 @@ const OTPForgotPassword = () => {
         </button>
 
         <div className="links">
-          <Link to="/signin" className="signup-link">
+          <Link to="/login" className="signup-link">
             Back to Sign In
           </Link>
         </div>
@@ -271,7 +271,7 @@ const OTPForgotPassword = () => {
         </button>
 
         <div className="links">
-          <Link to="/signin" className="signup-link">
+          <Link to="/login" className="signup-link">
             Back to Sign In
           </Link>
         </div>

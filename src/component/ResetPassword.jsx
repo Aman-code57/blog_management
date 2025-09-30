@@ -57,7 +57,7 @@ const ResetPassword = () => {
             if (response.ok) {
                 setSuccess('Password reset successfully! Redirecting to sign-in...');
                 setTimeout(() => {
-                    navigate('/signin');
+                    navigate('/login');
                 }, 2000);
             } else {
                 setError(data.message || 'An error occurred.');
@@ -102,7 +102,7 @@ const ResetPassword = () => {
             {loading ? 'Resetting...' : 'Reset Password'}
           </button>
         </form>
-        <button onClick={() => navigate('/signin')}>Back to Sign In</button>
+        <button onClick={() => navigate('/login')}>Back to Sign In</button>
       </div>
     </div>
   );
