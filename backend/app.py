@@ -1,0 +1,163 @@
+from fastapi import FastAPI, Depends, HTTPException, status, File, UploadFile, Form
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from database import SessionLocal, engine, get_db
+import models, auth
+from pydantic import BaseModel
+import os
+import shutil
+from typing import Optional
+from fastapi.staticfiles import StaticFiles
+
+models.Base.metadata.create_all(bind=engine)
+
+
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173",
+        "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.mount("/uploads", StaticFiles(directory="public/uploads"), name="uploads")
+
+UPLOAD_DIR = "public/uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+class UserCreate(BaseModel):
+    username: str
+    email: str
+    password: str
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class BlogCreate(BaseModel):
+    title: str
+    content: str
+    image_url: Optional[str] = None
+    video_url: Optional[str] = None
+
+@app.post("/register")
+def register(user: UserCreate, db: Session = Depends(get_db)):
+    db_user = db.query(models.User).filter(models.User.username == user.username).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Username already registered")
+    db_user = db.query(models.User).filter(models.User.email == user.email).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    hashed_password = auth.get_password_hash(user.password)
+    new_user = models.User(username=user.username, email=user.email, password=hashed_password)
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return {"message": "User created successfully"}
+
+@app.post("/login")
+def login(user: UserLogin, db: Session = Depends(get_db)):
+    db_user = auth.authenticate_user(db, user.username, user.password)
+    if not db_user:
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
+    access_token = auth.create_access_token(data={"sub": db_user.username, "user_id": db_user.id})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@app.get("/blogs/")
+def get_blogs(db: Session = Depends(get_db)):
+    blogs = db.query(models.Blog).all()
+    return blogs
+
+@app.post("/blogs/")
+def create_blog(
+    title: str = Form(...),
+    content: str = Form(...),
+    image: Optional[UploadFile] = File(None),
+    video: Optional[UploadFile] = File(None),
+    token: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    current_user = auth.get_current_user(token, db)
+    image_url = None
+    video_url = None
+    if image:
+        image_path = os.path.join(UPLOAD_DIR, image.filename)
+        with open(image_path, "wb") as buffer:
+            shutil.copyfileobj(image.file, buffer)
+        image_url = f"/uploads/{image.filename}"
+    if video:
+        video_path = os.path.join(UPLOAD_DIR, video.filename)
+        with open(video_path, "wb") as buffer:
+            shutil.copyfileobj(video.file, buffer)
+        video_url = f"/uploads/{video.filename}"
+    new_blog = models.Blog(
+        title=title,
+        content=content,
+        image_url=image_url,
+        video_url=video_url,
+        user_id=current_user.id
+    )
+    db.add(new_blog)
+    db.commit()
+    db.refresh(new_blog)
+    return new_blog
+
+@app.get("/blogs/user/{user_id}")
+def get_user_blogs(user_id: int, db: Session = Depends(get_db)):
+    blogs = db.query(models.Blog).filter(models.Blog.user_id == user_id).all()
+    return blogs
+
+from fastapi import Header, HTTPException
+
+import logging
+
+logger = logging.getLogger("uvicorn.error")
+
+@app.put("/blogs/{blog_id}")
+def update_blog(blog_id: int, blog_update: BlogCreate, authorization: str = Header(None), db: Session = Depends(get_db)):
+    logger.info(f"Update blog request received for blog_id: {blog_id}")
+    if not authorization or not authorization.startswith("Bearer "):
+        logger.warning("Authorization header missing or invalid")
+        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
+    token = authorization.split(" ")[1]
+    try:
+        current_user = auth.get_current_user(token, db)
+    except Exception as e:
+        logger.error(f"Error getting current user: {e}")
+        raise HTTPException(status_code=401, detail="Invalid token")
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        logger.warning(f"Blog not found: {blog_id}")
+        raise HTTPException(status_code=404, detail="Blog not found")
+    if blog.user_id != current_user.id:
+        logger.warning(f"User {current_user.id} not authorized to update blog {blog_id}")
+        raise HTTPException(status_code=403, detail="Not authorized to update this blog")
+    blog.title = blog_update.title
+    blog.content = blog_update.content
+    if blog_update.image_url is not None:
+        blog.image_url = blog_update.image_url
+    if blog_update.video_url is not None:
+        blog.video_url = blog_update.video_url
+    db.commit()
+    db.refresh(blog)
+    logger.info(f"Blog updated successfully: {blog_id}")
+    return blog
+
+@app.delete("/blogs/{blog_id}")
+def delete_blog(blog_id: int, authorization: str = Header(None), db: Session = Depends(get_db)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
+    token = authorization.split(" ")[1]
+    current_user = auth.get_current_user(token, db)
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    if blog.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this blog")
+    db.delete(blog)
+    db.commit()
+    return {"message": "Blog deleted successfully"}
