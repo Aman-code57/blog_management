@@ -75,7 +75,6 @@ function Profile() {
   return (
     <Layout>
       <div className="profile-container">
-        <h1>My Profile</h1>
         <h2>My Blogs</h2>
         {blogs.length === 0 ? (
           <p>No blogs yet. Create one from the homepage!</p>

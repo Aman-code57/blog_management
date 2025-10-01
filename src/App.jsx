@@ -24,7 +24,7 @@ function AppContent() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/otp-forgot-password" element={<OTPForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/" element={isAuthenticated ? <Home /> : <Navigate to="/login" />} />
+      <Route path="/" element={isAuthenticated ? <Profile /> : <Home />} />
       <Route path="/create-blog" element={isAuthenticated ? <CreateBlog /> : <Navigate to="/login" />} />
       <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
       <Route path="/about" element={isAuthenticated ? <About /> : <Navigate to="/login" />} />
