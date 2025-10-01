@@ -7,10 +7,37 @@ function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const { login } = useAuth();
+
+  const validateUsername = () => {
+    if (!username.trim()) {
+      setUsernameError("Username is required");
+      return false;
+    } else {
+      setUsernameError("");
+      return true;
+    }
+  };
+
+  const validatePassword = () => {
+    if (!password.trim()) {
+      setPasswordError("Password is required");
+      return false;
+    } else {
+      setPasswordError("");
+      return true;
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const isUsernameValid = validateUsername();
+    const isPasswordValid = validatePassword();
+    if (!isUsernameValid || !isPasswordValid) {
+      return;
+    }
     try {
       const response = await fetch("http://localhost:8000/login", {
         method: "POST",
@@ -38,14 +65,15 @@ function Login() {
       <div className="login-container">
         <h2>Login</h2>
       <form onSubmit={handleSubmit}>
-        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required/>
-        <input type="password" placeholder="Password" value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}
+          onBlur={validateUsername} required/>
+        {usernameError && <span className="errors">{usernameError}</span>}
+        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
+          onBlur={validatePassword} required/>
+        {passwordError && <span className="errors">{passwordError}</span>}
         <button type="submit">Login</button>
         <Link to="/forgot-password">Forgot Password?</Link>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="errored">{error}</p>}
       </form>
       <p>
         Don't have an account? <a href="/register">Register</a>

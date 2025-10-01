@@ -15,6 +15,10 @@ function CreateBlog() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (title.length > 50) {
+      setError("Title must be 50 characters or less");
+      return;
+    }
     const token = localStorage.getItem("token");
     if (!token) {
       setError("Please login first");
@@ -37,7 +41,8 @@ function CreateBlog() {
       if (response.ok) {
         navigate("/");
       } else {
-        setError("Failed to create blog");
+        const errorData = await response.json();
+        setError(errorData.detail || "Failed to create blog");
       }
     } catch {
       setError("Failed to create blog");
@@ -75,7 +80,7 @@ function CreateBlog() {
       <div className="create-blog-container">
         <h2>Create New Blog</h2>
         <form onSubmit={handleSubmit}>
-          <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required/>
+          <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength="50" required/>
           <textarea type="description" placeholder="Content" value={content} onChange={(e) => setContent(e.target.value)} required/>
 
           <label htmlFor="imageUpload">Upload Image:</label>

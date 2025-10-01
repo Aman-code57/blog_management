@@ -72,7 +72,6 @@ async def send_otp(db: Session, email: str, mail: FastMail):
     user.otp_expires = expires
     db.commit()
 
-    # Send OTP via email
     message = MessageSchema(
         subject="Your OTP for Password Reset",
         recipients=[email],

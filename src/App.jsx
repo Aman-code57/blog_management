@@ -12,6 +12,7 @@ import About from "./component/About";
 import ForgotPassword from "./component/ForgotPassword";
 import OTPForgotPassword from "./component/OTPForgotPassword";
 import ResetPassword from "./component/ResetPassword";
+import BlogRead from "./component/BlogRead";
 
 function AppContent() {
   const { isAuthenticated } = useAuth();
@@ -27,6 +28,7 @@ function AppContent() {
       <Route path="/create-blog" element={isAuthenticated ? <CreateBlog /> : <Navigate to="/login" />} />
       <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
       <Route path="/about" element={isAuthenticated ? <About /> : <Navigate to="/login" />} />
+      <Route path="/blog/:blogId" element={isAuthenticated ? <BlogRead /> : <Navigate to="/login" />} />
     </Routes>
   );
 }

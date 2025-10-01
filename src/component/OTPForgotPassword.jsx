@@ -9,7 +9,7 @@ const OTPForgotPassword = () => {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [step, setStep] = useState(1); // 1: Email, 2: OTP, 3: New Password
+  const [step, setStep] = useState(1); 
   const [loading, setLoading] = useState(false);
   const [resetToken, setResetToken] = useState("");
 
@@ -23,7 +23,7 @@ const OTPForgotPassword = () => {
     const emailFromUrl = searchParams.get('email');
     if (emailFromUrl) {
       setEmail(emailFromUrl);
-      setStep(2); // Skip to OTP step
+      setStep(2); 
     }
   }, [searchParams]);
 
@@ -147,10 +147,9 @@ const OTPForgotPassword = () => {
       const data = await response.json();
       if (data.status === "success") {
         toast.success("Password reset successfully!");
-        // Redirect to sign in page after 2 seconds
         setTimeout(() => {
           window.location.href = "/login";
-        }, 2000);
+        }, 1000);
       } else {
         toast.error(data.message || "Failed to reset password");
       }
@@ -170,13 +169,7 @@ const OTPForgotPassword = () => {
           <label htmlFor="email">
             Email <span className="required">*</span>
           </label>
-          <input
-            ref={emailRef}
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Enter your registered email"
-            value={email}
+          <input ref={emailRef} type="email" id="email" name="email" placeholder="Enter your registered email" value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>

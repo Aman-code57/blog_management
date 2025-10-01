@@ -8,6 +8,7 @@ function Profile() {
   const [editingBlog, setEditingBlog] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+  const [expandedBlogId, setExpandedBlogId] = useState(null);
   const { user } = useAuth();
 
   useEffect(() => {
@@ -67,6 +68,10 @@ function Profile() {
     }
   };
 
+  const toggleContent = (id) => {
+    setExpandedBlogId(expandedBlogId === id ? null : id);
+  };
+
   return (
     <Layout>
       <div className="profile-container">
@@ -100,7 +105,12 @@ function Profile() {
                   ) : (
                     <>
                       <h2>{blog.title}</h2>
-                      <p>{blog.content}</p>
+                      <p>
+                        {expandedBlogId === blog.id ? blog.content : `${blog.content.substring(0, 100)}${blog.content.length > 100 ? '...' : ''}`}
+                      </p>
+                      <button onClick={() => toggleContent(blog.id)} className="read-btn">
+                        {expandedBlogId === blog.id ? 'Hide' : 'Read'}
+                      </button>
                       <div className="blog-actions">
                         <button onClick={() => handleEdit(blog)} className="edit-btn">Edit</button>
                         <button onClick={() => handleDelete(blog.id)} className="delete-btn">Delete</button>

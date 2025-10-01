@@ -13,11 +13,11 @@
 .otp-forgot h1 {
   font-size: 1.8rem;
   margin-bottom: 20px;
-  color: #333;
+  color: white;
 }
 
 .otp-forgot p {
-  color: #666;
+  color: white;
   margin-bottom: 20px;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -26,7 +26,7 @@
 .input-boxes {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 25px;
 }
 
 .input-boxes {
@@ -73,7 +73,7 @@
   border: none;
   border-radius: 6px;
   background-color: #4a90e2;
-  color: #fff;
+  color: white;
   font-weight: bold;
   font-size: 1rem;
   cursor: pointer;
@@ -126,7 +126,6 @@
   cursor: not-allowed;
 }
 
-/* Step indicators (optional enhancement) */
 .step-indicator {
   display: flex;
   justify-content: center;
@@ -146,7 +145,6 @@
   background-color: #4a90e2;
 }
 
-/* Loading spinner (optional enhancement) */
 .loading-spinner {
   display: inline-block;
   width: 16px;
