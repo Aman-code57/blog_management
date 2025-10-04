@@ -61,6 +61,7 @@ function Login() {
     <div className="page-container">
       <nav className="navbar">
         <h1>Blog Management</h1>
+        <button onClick={() => window.location.href = "/"} className="back-button">Blogpage</button>
       </nav>
       <div className="login-container">
         <h2>Login</h2>

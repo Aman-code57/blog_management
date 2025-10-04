@@ -1,4 +1,5 @@
-- [ ] Modify src/App.jsx to change "/" route to conditionally render Profile or Homepage based on authentication
-- [ ] Read src/component/Layout.jsx to check navbar structure
-- [ ] If needed, edit Layout.jsx to add login button in navbar when not authenticated
-- [ ] Test the routing and UI behavior
+- [x] Modify backend/app.py get_blogs to include author_username
+- [x] Modify backend/app.py get_blog to include author_username
+- [x] Modify backend/app.py get_blog_comments to include username
+- [ ] Modify src/component/Homepage.jsx to display author_username instead of user_id
+- [ ] Modify src/component/BlogRead.jsx to display author_username for blog and username for comments

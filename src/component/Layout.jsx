@@ -22,26 +22,24 @@ function Layout({ children }) {
         </div>
       </nav>
       <div className="main-content">
-        <aside className="sidebar">
-          <ul>
-            <li>
-              <Link to="/" className="sidebar-link">Homepage</Link>
-            </li>
-            {isAuthenticated && (
-              <>
-                <li>
-                  <Link to="/create-blog" className="sidebar-link">Add Blog</Link>
-                </li>
-                <li>
-                  <Link to="/profile" className="sidebar-link">My Profile</Link>
-                </li>
-              </>
-            )}
-            <li>
-              <Link to="/about" className="sidebar-link">About</Link>
-            </li>
-          </ul>
-        </aside>
+        {isAuthenticated && (
+          <aside className="sidebar">
+            <ul>
+              <li>
+                <Link to="/" className="sidebar-link">Homepage</Link>
+              </li>
+              <li>
+                <Link to="/create-blog" className="sidebar-link">Add Blog</Link>
+              </li>
+              <li>
+                <Link to="/profile" className="sidebar-link">My Profile</Link>
+              </li>
+              <li>
+                <Link to="/about" className="sidebar-link">About</Link>
+              </li>
+            </ul>
+          </aside>
+        )}
         <main className="content">
           {children}
         </main>

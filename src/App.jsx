@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider, useAuth } from "./AuthContext";
-import Home from "./component/Homepage";
+import Home from "./component/homepage";
 import Login from "./component/Login";
 import Register from "./component/Register";
 import CreateBlog from "./component/CreateBlog";
@@ -24,11 +24,11 @@ function AppContent() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/otp-forgot-password" element={<OTPForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/" element={isAuthenticated ? <Profile /> : <Home />} />
+      <Route path="/" element={<Home />} />
       <Route path="/create-blog" element={isAuthenticated ? <CreateBlog /> : <Navigate to="/login" />} />
       <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
       <Route path="/about" element={isAuthenticated ? <About /> : <Navigate to="/login" />} />
-      <Route path="/blog/:blogId" element={isAuthenticated ? <BlogRead /> : <Navigate to="/login" />} />
+      <Route path="/blog/:blogId" element={<BlogRead />} />
     </Routes>
   );
 }

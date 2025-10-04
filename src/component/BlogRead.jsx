@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import Layout from "./Layout";
+import { FaThumbsUp, FaComment } from "react-icons/fa";
 import "./BlogRead.css";
 
 function BlogRead() {
@@ -146,10 +147,17 @@ function BlogRead() {
         {blog.video_url && <video src={`http://localhost:8000${blog.video_url}`} controls />}
         <div className="blog-content">
           <p>{blog.content}</p>
-          <p>Author ID: {blog.user_id}</p>
+          <p>Author: {blog.author_username}</p>
           <div className="blog-actions">
             <button onClick={handleLike} className="like-btn">
-              Like ({blog.likes_count || 0})
+              <FaThumbsUp />
+              <span className="sr-only">Like</span>
+              {blog.likes_count || 0}
+            </button>
+            <button className="comment-btn">
+              <FaComment />
+              <span className="sr-only">Comment</span>
+              {blog.comments_count || 0}
             </button>
           </div>
           <div className="comments-section">
@@ -168,7 +176,7 @@ function BlogRead() {
               {comments.map((comment) => (
                 <div key={comment.id} className="comment">
                   <p>{comment.content}</p>
-                  <small>User ID: {comment.user_id}</small>
+                  <small>User: {comment.username}</small>
                   {isAuthenticated && comment.user_id === useAuth().user?.id && (
                     <button onClick={() => handleDeleteComment(comment.id)}>Delete</button>
                   )}

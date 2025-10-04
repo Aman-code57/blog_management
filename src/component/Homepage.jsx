@@ -4,16 +4,16 @@ import { useAuth } from "../AuthContext";
 import CreateBlog from "./CreateBlog";
 import About from "./About";
 import Layout from "./Layout";
+import { FaThumbsUp, FaComment } from "react-icons/fa";
 import "./Homepage.css";
 
 function Home() {
   const [blogs, setBlogs] = useState([]);
   const [error, setError] = useState(null);
   const [currentView, setCurrentView] = useState('home');
-  const [expandedBlogId, setExpandedBlogId] = useState(null);
   const [comments, setComments] = useState({});
-  const [newComment, setNewComment] = useState({});
   const [showComments, setShowComments] = useState({});
+  const [newComment, setNewComment] = useState({});
   const { logout, isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -36,10 +36,6 @@ function Home() {
     }
   }, [currentView]);
 
-  const toggleContent = (id) => {
-    setExpandedBlogId(expandedBlogId === id ? null : id);
-  };
-
   const handleLike = async (blogId) => {
     if (!isAuthenticated) {
       alert("Please login to like blogs");
@@ -54,10 +50,9 @@ function Home() {
         },
       });
       if (res.ok) {
-        // Refresh blogs to update likes count
-        const blogsRes = await fetch("http://localhost:8000/blogs/");
-        const data = await blogsRes.json();
-        setBlogs(data);
+        const data = await res.json();
+        // Update the blog's likes_count
+        setBlogs(blogs.map(blog => blog.id === blogId ? { ...blog, likes_count: data.likes_count } : blog));
       } else {
         alert("Failed to like blog");
       }
@@ -70,15 +65,12 @@ function Home() {
     if (showComments[blogId]) {
       setShowComments({ ...showComments, [blogId]: false });
     } else {
+      // Fetch comments
       try {
         const res = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
-        if (res.ok) {
-          const data = await res.json();
-          setComments({ ...comments, [blogId]: data });
-          setShowComments({ ...showComments, [blogId]: true });
-        } else {
-          alert("Failed to load comments");
-        }
+        const data = await res.json();
+        setComments({ ...comments, [blogId]: data });
+        setShowComments({ ...showComments, [blogId]: true });
       } catch (err) {
         console.error("Error fetching comments:", err);
       }
@@ -108,41 +100,13 @@ function Home() {
         const commentsRes = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
         const data = await commentsRes.json();
         setComments({ ...comments, [blogId]: data });
-        // Update comments count
-        const blogsRes = await fetch("http://localhost:8000/blogs/");
-        const blogsData = await blogsRes.json();
-        setBlogs(blogsData);
+        // Update comments_count
+        setBlogs(blogs.map(blog => blog.id === blogId ? { ...blog, comments_count: data.length } : blog));
       } else {
         alert("Failed to add comment");
       }
     } catch (err) {
       console.error("Error adding comment:", err);
-    }
-  };
-
-  const handleDeleteComment = async (commentId, blogId) => {
-    const token = localStorage.getItem('token');
-    try {
-      const res = await fetch(`http://localhost:8000/comments/${commentId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      if (res.ok) {
-        // Refresh comments
-        const commentsRes = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
-        const data = await commentsRes.json();
-        setComments({ ...comments, [blogId]: data });
-        // Update comments count
-        const blogsRes = await fetch("http://localhost:8000/blogs/");
-        const blogsData = await blogsRes.json();
-        setBlogs(blogsData);
-      } else {
-        alert("Failed to delete comment");
-      }
-    } catch (err) {
-      console.error("Error deleting comment:", err);
     }
   };
 
@@ -155,26 +119,26 @@ function Home() {
         return blogs.length === 0 ? (
           <p>No blogs available yet. Start by creating one!</p>
         ) : (
-          <div className="blog-grid">
+          <div className="blog-list">
             {blogs.map((blog) => (
               <div key={blog.id} className="blog-card">
-                {blog.image_url && <img src={`http://localhost:8000${blog.image_url}`} alt={blog.title} />}
-                {blog.video_url && <video src={`http://localhost:8000${blog.video_url}`} controls />}
                 <div className="blog-content">
-                  <h2>{blog.title}</h2>
-                  <p>
-                    {expandedBlogId === blog.id ? blog.content : `${blog.content.substring(0, 100)}${blog.content.length > 100 ? '...' : ''}`}
-                  </p>
-                  <p>Author ID: {blog.user_id}</p>
-                  <button onClick={() => toggleContent(blog.id)} className="read-btn">
-                    {expandedBlogId === blog.id ? 'Hide' : 'Read'}
-                  </button>
+                  <h2><Link to={`/blog/${blog.id}`}>{blog.title}</Link></h2>
+                  <p>{`${blog.content.substring(0, 100)}${blog.content.length > 100 ? '...' : ''}`}</p>
+                  <Link to={`/blog/${blog.id}`} target="_blank" className="read-more-btn">
+                    Read More
+                  </Link>
+                  <p>Author: {blog.author_username}</p>
                   <div className="blog-actions">
                     <button onClick={() => handleLike(blog.id)} className="like-btn">
-                      Like ({blog.likes_count || 0})
+                      <FaThumbsUp />
+                      <span className="sr-only"></span>
+                      {blog.likes_count || 0}
                     </button>
                     <button onClick={() => toggleComments(blog.id)} className="comment-btn">
-                      Comments ({blog.comments_count || 0})
+                      <FaComment />
+                      <span className="sr-only"></span>
+                      {blog.comments_count || 0}
                     </button>
                   </div>
                   {showComments[blog.id] && (
@@ -193,10 +157,7 @@ function Home() {
                         {(comments[blog.id] || []).map((comment) => (
                           <div key={comment.id} className="comment">
                             <p>{comment.content}</p>
-                            <small>User ID: {comment.user_id}</small>
-                            {isAuthenticated && comment.user_id === useAuth().user?.id && (
-                              <button onClick={() => handleDeleteComment(comment.id, blog.id)}>Delete</button>
-                            )}
+                            <small>User: {comment.username}</small>
                           </div>
                         ))}
                       </div>

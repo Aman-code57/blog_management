@@ -99,10 +99,22 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     access_token = auth.create_access_token(data={"sub": db_user.username, "user_id": db_user.id})
     return {"access_token": access_token, "token_type": "bearer"}
 
+from sqlalchemy.orm import joinedload
+
 @app.get("/blogs/")
 def get_blogs(db: Session = Depends(get_db)):
-    blogs = db.query(models.Blog).all()
-    return blogs
+    blogs = db.query(models.Blog).options(joinedload(models.Blog.author)).all()
+    result = []
+    for blog in blogs:
+        blog_dict = blog.__dict__.copy()
+        blog_dict['author_username'] = blog.author.username if blog.author else None
+        # Add likes_count and comments_count
+        likes_count = db.query(models.Like).filter(models.Like.blog_id == blog.id).count()
+        comments_count = db.query(models.Comment).filter(models.Comment.blog_id == blog.id).count()
+        blog_dict['likes_count'] = likes_count
+        blog_dict['comments_count'] = comments_count
+        result.append(blog_dict)
+    return result
 
 @app.post("/blogs/")
 def create_blog(
@@ -149,6 +161,20 @@ import logging
 
 logger = logging.getLogger("uvicorn.error")
 
+@app.get("/blogs/{blog_id}")
+def get_blog(blog_id: int, db: Session = Depends(get_db)):
+    blog = db.query(models.Blog).options(joinedload(models.Blog.author)).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    # Add likes_count and comments_count
+    likes_count = db.query(models.Like).filter(models.Like.blog_id == blog_id).count()
+    comments_count = db.query(models.Comment).filter(models.Comment.blog_id == blog_id).count()
+    blog.likes_count = likes_count
+    blog.comments_count = comments_count
+    blog_dict = blog.__dict__.copy()
+    blog_dict['author_username'] = blog.author.username if blog.author else None
+    return blog_dict
+
 @app.put("/blogs/{blog_id}")
 def update_blog(blog_id: int, blog_update: BlogCreate, authorization: str = Header(None), db: Session = Depends(get_db)):
     logger.info(f"Update blog request received for blog_id: {blog_id}")
@@ -194,6 +220,69 @@ def delete_blog(blog_id: int, authorization: str = Header(None), db: Session = D
     db.commit()
     return {"message": "Blog deleted successfully"}
 
+@app.get("/blogs/{blog_id}/comments")
+def get_blog_comments(blog_id: int, db: Session = Depends(get_db)):
+    comments = db.query(models.Comment).options(joinedload(models.Comment.user)).filter(models.Comment.blog_id == blog_id).all()
+    result = []
+    for comment in comments:
+        comment_dict = comment.__dict__.copy()
+        comment_dict['username'] = comment.user.username if comment.user else None
+        result.append(comment_dict)
+    return result
+
+@app.post("/blogs/{blog_id}/like")
+def like_blog(blog_id: int, authorization: str = Header(None), db: Session = Depends(get_db)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
+    token = authorization.split(" ")[1]
+    current_user = auth.get_current_user(token, db)
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    # Check if already liked
+    existing_like = db.query(models.Like).filter(models.Like.blog_id == blog_id, models.Like.user_id == current_user.id).first()
+    if existing_like:
+        # Unlike
+        db.delete(existing_like)
+    else:
+        # Like
+        new_like = models.Like(blog_id=blog_id, user_id=current_user.id)
+        db.add(new_like)
+    db.commit()
+    # Return updated like count
+    like_count = db.query(models.Like).filter(models.Like.blog_id == blog_id).count()
+    return {"likes_count": like_count}
+
+@app.post("/blogs/{blog_id}/comments")
+def add_comment(blog_id: int, comment: dict, authorization: str = Header(None), db: Session = Depends(get_db)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
+    token = authorization.split(" ")[1]
+    current_user = auth.get_current_user(token, db)
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    new_comment = models.Comment(content=comment["content"], blog_id=blog_id, user_id=current_user.id)
+    db.add(new_comment)
+    db.commit()
+    db.refresh(new_comment)
+    return new_comment
+
+@app.delete("/comments/{comment_id}")
+def delete_comment(comment_id: int, authorization: str = Header(None), db: Session = Depends(get_db)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
+    token = authorization.split(" ")[1]
+    current_user = auth.get_current_user(token, db)
+    comment = db.query(models.Comment).filter(models.Comment.id == comment_id).first()
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+    if comment.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this comment")
+    db.delete(comment)
+    db.commit()
+    return {"message": "Comment deleted"}
+
 @app.post("/api/send-otp")
 async def send_otp(request: SendOTP, db: Session = Depends(get_db)):
     try:
@@ -225,3 +314,7 @@ def reset_password(request: ResetPassword, db: Session = Depends(get_db)):
         return {"status": "success", "message": result["message"]}
     except HTTPException as e:
         return {"status": "error", "message": e.detail}
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
