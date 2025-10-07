@@ -196,13 +196,7 @@ const OTPForgotPassword = () => {
           <label htmlFor="otp">
             OTP <span className="required">*</span>
           </label>
-          <input
-            ref={otpRef}
-            type="text"
-            id="otp"
-            name="otp"
-            placeholder="Enter 6-digit OTP"
-            value={otp}
+          <input ref={otpRef} type="text" id="otp" name="otp" placeholder="Enter 6-digit OTP" value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
             maxLength={6}
           />

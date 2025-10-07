@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "./AuthContext";
 import Layout from "./Layout";
 import { FaThumbsUp, FaComment } from "react-icons/fa";
 import "./BlogRead.css";
@@ -30,7 +30,6 @@ function BlogRead() {
         setError("Failed to load blog. Please check if the backend is running.");
       });
 
-    // Fetch comments
     fetch(`http://localhost:8000/blogs/${blogId}/comments`)
       .then((res) => res.json())
       .then((data) => setComments(data))
@@ -51,7 +50,6 @@ function BlogRead() {
         },
       });
       if (res.ok) {
-        // Refresh blog to update likes count
         const blogRes = await fetch(`http://localhost:8000/blogs/${blogId}`);
         const data = await blogRes.json();
         setBlog(data);
@@ -81,11 +79,9 @@ function BlogRead() {
       });
       if (res.ok) {
         setNewComment('');
-        // Refresh comments
         const commentsRes = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
         const data = await commentsRes.json();
         setComments(data);
-        // Refresh blog for comments count
         const blogRes = await fetch(`http://localhost:8000/blogs/${blogId}`);
         const blogData = await blogRes.json();
         setBlog(blogData);
@@ -169,7 +165,7 @@ function BlogRead() {
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Add a comment..."
                 />
-                <button onClick={handleAddComment}>Post</button>
+                <button onClick={handleAddComment} className="post-btn">Post</button>
               </div>
             )}
             <div className="comments-list">

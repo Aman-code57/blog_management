@@ -1,5 +1,0 @@
-- [x] Modify backend/app.py get_blogs to include author_username
-- [x] Modify backend/app.py get_blog to include author_username
-- [x] Modify backend/app.py get_blog_comments to include username
-- [ ] Modify src/component/Homepage.jsx to display author_username instead of user_id
-- [ ] Modify src/component/BlogRead.jsx to display author_username for blog and username for comments

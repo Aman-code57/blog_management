@@ -2,17 +2,17 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { AuthProvider, useAuth } from "./AuthContext";
-import Home from "./component/homepage";
-import Login from "./component/Login";
-import Register from "./component/Register";
-import CreateBlog from "./component/CreateBlog";
-import Profile from "./component/Profile";
-import About from "./component/About";
-import ForgotPassword from "./component/ForgotPassword";
-import OTPForgotPassword from "./component/OTPForgotPassword";
-import ResetPassword from "./component/ResetPassword";
-import BlogRead from "./component/BlogRead";
+import { AuthProvider, useAuth } from "./component/Homepage/AuthContext";
+import Home from "./component/Homepage/Homepage";
+import Login from "./component/Login/Login";
+import Register from "./component/Register/Register";
+import CreateBlog from "./component/Homepage/CreateBlog";
+import Profile from "./component/Homepage/Profile";
+import About from "./component/Homepage/About";
+import ForgotPassword from "./component/ForgotPassword/ForgotPassword";
+import OTPForgotPassword from "./component/ForgotPassword/OTPForgotPassword";
+import ResetPassword from "./component/ForgotPassword/ResetPassword";
+import BlogRead from "./component/Homepage/BlogRead";
 
 function AppContent() {
   const { isAuthenticated } = useAuth();

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "./AuthContext";
 import Layout from "./Layout";
 import "./Profile.css";
 
@@ -8,6 +8,8 @@ function Profile() {
   const [editingBlog, setEditingBlog] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+  const [editImage, setEditImage] = useState(null);
+  const [editVideo, setEditVideo] = useState(null);
   const [expandedBlogId, setExpandedBlogId] = useState(null);
   const { user } = useAuth();
 
@@ -24,22 +26,30 @@ function Profile() {
     setEditingBlog(blog.id);
     setEditTitle(blog.title);
     setEditContent(blog.content);
+    setEditImage(null);
+    setEditVideo(null);
   };
 
   const handleSaveEdit = async (blogId) => {
     const token = localStorage.getItem("token");
+    const formData = new FormData();
+    formData.append("title", editTitle);
+    formData.append("content", editContent);
+    if (editImage) formData.append("image", editImage);
+    if (editVideo) formData.append("video", editVideo);
+    formData.append("token", token);
+
     try {
       const response = await fetch(`http://localhost:8000/blogs/${blogId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ title: editTitle, content: editContent }),
+        method: "PATCH",
+        body: formData,
       });
       if (response.ok) {
-        setBlogs(blogs.map(blog => blog.id === blogId ? { ...blog, title: editTitle, content: editContent } : blog));
+        const updatedBlog = await response.json();
+        setBlogs(blogs.map(blog => blog.id === blogId ? updatedBlog : blog));
         setEditingBlog(null);
+        setEditImage(null);
+        setEditVideo(null);
       } else {
         alert("Failed to update blog");
       }
@@ -97,6 +107,20 @@ function Profile() {
                         value={editContent}
                         onChange={(e) => setEditContent(e.target.value)}
                         className="edit-textarea"
+                      />
+                      <label htmlFor="editImageUpload">Change Image:</label>
+                      <input
+                        id="editImageUpload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setEditImage(e.target.files[0])}
+                      />
+                      <label htmlFor="editVideoUpload">Change Video:</label>
+                      <input
+                        id="editVideoUpload"
+                        type="file"
+                        accept="video/*"
+                        onChange={(e) => setEditVideo(e.target.files[0])}
                       />
                       <button onClick={() => handleSaveEdit(blog.id)} className="save-btn">Save</button>
                       <button onClick={() => setEditingBlog(null)} className="cancel-btn">Cancel</button>

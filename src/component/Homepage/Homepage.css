@@ -176,3 +176,16 @@
 .read-more-btn:hover {
   background-color: #218838;
 }
+.add-comment {
+  display: flex;
+  margin-top: 15px;
+  gap: 10px;
+  border-block-color: black;
+  align-items: flex-start;
+}
+
+.post-btnss {
+  font-size: 0.8em;
+  padding: 5px 10px;
+}
+

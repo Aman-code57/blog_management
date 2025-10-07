@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "./AuthContext";
 import "./Layout.css";
 
 function Layout({ children }) {
@@ -13,7 +13,10 @@ function Layout({ children }) {
         <div className="navbar-right">
           {isAuthenticated ? (
             <>
+              <Link to="/" className="navbar-link">Homepage</Link>
               <Link to="/profile" className="navbar-link">My Profile</Link>
+              <Link to="/create-blog" className="navbar-link">Add Blog</Link>
+              <Link to="/about" className="navbar-link">About</Link>
               <button onClick={logout} className="logout-btn">Logout</button>
             </>
           ) : (
@@ -22,24 +25,6 @@ function Layout({ children }) {
         </div>
       </nav>
       <div className="main-content">
-        {isAuthenticated && (
-          <aside className="sidebar">
-            <ul>
-              <li>
-                <Link to="/" className="sidebar-link">Homepage</Link>
-              </li>
-              <li>
-                <Link to="/create-blog" className="sidebar-link">Add Blog</Link>
-              </li>
-              <li>
-                <Link to="/profile" className="sidebar-link">My Profile</Link>
-              </li>
-              <li>
-                <Link to="/about" className="sidebar-link">About</Link>
-              </li>
-            </ul>
-          </aside>
-        )}
         <main className="content">
           {children}
         </main>

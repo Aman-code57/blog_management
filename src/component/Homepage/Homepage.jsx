@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "./AuthContext";
 import CreateBlog from "./CreateBlog";
 import About from "./About";
 import Layout from "./Layout";
@@ -51,7 +51,6 @@ function Home() {
       });
       if (res.ok) {
         const data = await res.json();
-        // Update the blog's likes_count
         setBlogs(blogs.map(blog => blog.id === blogId ? { ...blog, likes_count: data.likes_count } : blog));
       } else {
         alert("Failed to like blog");
@@ -65,7 +64,6 @@ function Home() {
     if (showComments[blogId]) {
       setShowComments({ ...showComments, [blogId]: false });
     } else {
-      // Fetch comments
       try {
         const res = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
         const data = await res.json();
@@ -96,11 +94,9 @@ function Home() {
       });
       if (res.ok) {
         setNewComment({ ...newComment, [blogId]: '' });
-        // Refresh comments
         const commentsRes = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
         const data = await commentsRes.json();
         setComments({ ...comments, [blogId]: data });
-        // Update comments_count
         setBlogs(blogs.map(blog => blog.id === blogId ? { ...blog, comments_count: data.length } : blog));
       } else {
         alert("Failed to add comment");
@@ -123,7 +119,7 @@ function Home() {
             {blogs.map((blog) => (
               <div key={blog.id} className="blog-card">
                 <div className="blog-content">
-                  <h2><Link to={`/blog/${blog.id}`}>{blog.title}</Link></h2>
+                  <h2>{blog.title}</h2>
                   <p>{`${blog.content.substring(0, 100)}${blog.content.length > 100 ? '...' : ''}`}</p>
                   <Link to={`/blog/${blog.id}`} target="_blank" className="read-more-btn">
                     Read More
@@ -150,14 +146,13 @@ function Home() {
                             onChange={(e) => setNewComment({ ...newComment, [blog.id]: e.target.value })}
                             placeholder="Add a comment..."
                           />
-                          <button onClick={() => handleAddComment(blog.id)}>Post</button>
+                          <button onClick={() => handleAddComment(blog.id)} className="post-btnss">Post</button>
                         </div>
                       )}
                       <div className="comments-list">
                         {(comments[blog.id] || []).map((comment) => (
                           <div key={comment.id} className="comment">
-                            <p>{comment.content}</p>
-                            <small>User: {comment.username}</small>
+                            <p><strong>{comment.username}:</strong> {comment.content}</p>
                           </div>
                         ))}
                       </div>

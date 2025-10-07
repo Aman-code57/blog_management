@@ -108,7 +108,6 @@ def get_blogs(db: Session = Depends(get_db)):
     for blog in blogs:
         blog_dict = blog.__dict__.copy()
         blog_dict['author_username'] = blog.author.username if blog.author else None
-        # Add likes_count and comments_count
         likes_count = db.query(models.Like).filter(models.Like.blog_id == blog.id).count()
         comments_count = db.query(models.Comment).filter(models.Comment.blog_id == blog.id).count()
         blog_dict['likes_count'] = likes_count
@@ -166,7 +165,6 @@ def get_blog(blog_id: int, db: Session = Depends(get_db)):
     blog = db.query(models.Blog).options(joinedload(models.Blog.author)).filter(models.Blog.id == blog_id).first()
     if not blog:
         raise HTTPException(status_code=404, detail="Blog not found")
-    # Add likes_count and comments_count
     likes_count = db.query(models.Like).filter(models.Like.blog_id == blog_id).count()
     comments_count = db.query(models.Comment).filter(models.Comment.blog_id == blog_id).count()
     blog.likes_count = likes_count
@@ -175,13 +173,17 @@ def get_blog(blog_id: int, db: Session = Depends(get_db)):
     blog_dict['author_username'] = blog.author.username if blog.author else None
     return blog_dict
 
-@app.put("/blogs/{blog_id}")
-def update_blog(blog_id: int, blog_update: BlogCreate, authorization: str = Header(None), db: Session = Depends(get_db)):
+@app.patch("/blogs/{blog_id}")
+def update_blog(
+    blog_id: int,
+    title: str = Form(...),
+    content: str = Form(...),
+    image: Optional[UploadFile] = File(None),
+    video: Optional[UploadFile] = File(None),
+    token: str = Form(...),
+    db: Session = Depends(get_db)
+):
     logger.info(f"Update blog request received for blog_id: {blog_id}")
-    if not authorization or not authorization.startswith("Bearer "):
-        logger.warning("Authorization header missing or invalid")
-        raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
-    token = authorization.split(" ")[1]
     try:
         current_user = auth.get_current_user(token, db)
     except Exception as e:
@@ -194,12 +196,18 @@ def update_blog(blog_id: int, blog_update: BlogCreate, authorization: str = Head
     if blog.user_id != current_user.id:
         logger.warning(f"User {current_user.id} not authorized to update blog {blog_id}")
         raise HTTPException(status_code=403, detail="Not authorized to update this blog")
-    blog.title = blog_update.title
-    blog.content = blog_update.content
-    if blog_update.image_url is not None:
-        blog.image_url = blog_update.image_url
-    if blog_update.video_url is not None:
-        blog.video_url = blog_update.video_url
+    blog.title = title
+    blog.content = content
+    if image:
+        image_path = os.path.join(UPLOAD_DIR, image.filename)
+        with open(image_path, "wb") as buffer:
+            shutil.copyfileobj(image.file, buffer)
+        blog.image_url = f"/uploads/{image.filename}"
+    if video:
+        video_path = os.path.join(UPLOAD_DIR, video.filename)
+        with open(video_path, "wb") as buffer:
+            shutil.copyfileobj(video.file, buffer)
+        blog.video_url = f"/uploads/{video.filename}"
     db.commit()
     db.refresh(blog)
     logger.info(f"Blog updated successfully: {blog_id}")
