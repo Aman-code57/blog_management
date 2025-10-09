@@ -40,3 +40,26 @@
   font-size: 0.8em;
   padding: 5px 10px;
 }
+.del-btns{
+  background-color: white;
+  font-size: small;
+  color: black;
+}
+
+.rep-btns{
+  background-color: white;
+  font-size: small;
+  color: black;
+}
+
+.subs-btns{
+  background-color: white;
+  font-size: small;
+  color: black;
+}
+
+.cans-btns{
+  background-color: white;
+  font-size: small;
+  color: black;
+}

@@ -171,6 +171,7 @@ def get_blog(blog_id: int, db: Session = Depends(get_db)):
     blog.comments_count = comments_count
     blog_dict = blog.__dict__.copy()
     blog_dict['author_username'] = blog.author.username if blog.author else None
+    blog_dict['author_id'] = blog.user_id
     return blog_dict
 
 @app.patch("/blogs/{blog_id}")
@@ -235,6 +236,7 @@ def get_blog_comments(blog_id: int, db: Session = Depends(get_db)):
     for comment in comments:
         comment_dict = comment.__dict__.copy()
         comment_dict['username'] = comment.user.username if comment.user else None
+        comment_dict['parent_comment_id'] = comment.parent_comment_id
         result.append(comment_dict)
     return result
 
@@ -247,17 +249,15 @@ def like_blog(blog_id: int, authorization: str = Header(None), db: Session = Dep
     blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
     if not blog:
         raise HTTPException(status_code=404, detail="Blog not found")
-    # Check if already liked
     existing_like = db.query(models.Like).filter(models.Like.blog_id == blog_id, models.Like.user_id == current_user.id).first()
     if existing_like:
-        # Unlike
+        
         db.delete(existing_like)
     else:
-        # Like
+    
         new_like = models.Like(blog_id=blog_id, user_id=current_user.id)
         db.add(new_like)
     db.commit()
-    # Return updated like count
     like_count = db.query(models.Like).filter(models.Like.blog_id == blog_id).count()
     return {"likes_count": like_count}
 
@@ -270,7 +270,12 @@ def add_comment(blog_id: int, comment: dict, authorization: str = Header(None), 
     blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
     if not blog:
         raise HTTPException(status_code=404, detail="Blog not found")
-    new_comment = models.Comment(content=comment["content"], blog_id=blog_id, user_id=current_user.id)
+    parent_id = comment.get("parent_id")
+    if parent_id:
+        parent_comment = db.query(models.Comment).filter(models.Comment.id == parent_id, models.Comment.blog_id == blog_id).first()
+        if not parent_comment:
+            raise HTTPException(status_code=404, detail="Parent comment not found")
+    new_comment = models.Comment(content=comment["content"], blog_id=blog_id, user_id=current_user.id, parent_comment_id=parent_id)
     db.add(new_comment)
     db.commit()
     db.refresh(new_comment)
@@ -282,11 +287,14 @@ def delete_comment(comment_id: int, authorization: str = Header(None), db: Sessi
         raise HTTPException(status_code=401, detail="Authorization header missing or invalid")
     token = authorization.split(" ")[1]
     current_user = auth.get_current_user(token, db)
-    comment = db.query(models.Comment).filter(models.Comment.id == comment_id).first()
+
+    comment = db.query(models.Comment).options(joinedload(models.Comment.blog)).filter(models.Comment.id == comment_id).first()
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if comment.user_id != current_user.id:
+
+    if comment.user_id != current_user.id and comment.blog.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to delete this comment")
+
     db.delete(comment)
     db.commit()
     return {"message": "Comment deleted"}

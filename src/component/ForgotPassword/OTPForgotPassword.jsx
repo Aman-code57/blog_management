@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Input from "../common/Input";
 import "./otpforgotpass.css";
 
 const OTPForgotPassword = () => {
@@ -169,7 +170,13 @@ const OTPForgotPassword = () => {
           <label htmlFor="email">
             Email <span className="required">*</span>
           </label>
-          <input ref={emailRef} type="email" id="email" name="email" placeholder="Enter your registered email" value={email}
+          <Input
+            ref={emailRef}
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your registered email"
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
@@ -196,7 +203,13 @@ const OTPForgotPassword = () => {
           <label htmlFor="otp">
             OTP <span className="required">*</span>
           </label>
-          <input ref={otpRef} type="text" id="otp" name="otp" placeholder="Enter 6-digit OTP" value={otp}
+          <Input
+            ref={otpRef}
+            type="text"
+            id="otp"
+            name="otp"
+            placeholder="Enter 6-digit OTP"
+            value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
             maxLength={6}
           />
@@ -228,7 +241,7 @@ const OTPForgotPassword = () => {
           <label htmlFor="newPassword">
             New Password <span className="required">*</span>
           </label>
-          <input
+          <Input
             ref={passwordRef}
             type="password"
             id="newPassword"
@@ -243,7 +256,7 @@ const OTPForgotPassword = () => {
           <label htmlFor="confirmPassword">
             Confirm Password <span className="required">*</span>
           </label>
-          <input
+          <Input
             type="password"
             id="confirmPassword"
             name="confirmPassword"

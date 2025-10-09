@@ -11,6 +11,10 @@ function Profile() {
   const [editImage, setEditImage] = useState(null);
   const [editVideo, setEditVideo] = useState(null);
   const [expandedBlogId, setExpandedBlogId] = useState(null);
+  const [comments, setComments] = useState({});
+  const [newComment, setNewComment] = useState({});
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [replyText, setReplyText] = useState("");
   const { user } = useAuth();
 
   useEffect(() => {
@@ -82,6 +86,114 @@ function Profile() {
     setExpandedBlogId(expandedBlogId === id ? null : id);
   };
 
+  const fetchComments = async (blogId) => {
+    try {
+      const res = await fetch(`http://localhost:8000/blogs/${blogId}/comments`);
+      const data = await res.json();
+      setComments(prev => ({ ...prev, [blogId]: data }));
+    } catch (err) {
+      console.error("Error fetching comments:", err);
+    }
+  };
+
+  const handleAddComment = async (blogId) => {
+    const token = localStorage.getItem('token');
+    if (!newComment[blogId]) return;
+    try {
+      const res = await fetch(`http://localhost:8000/blogs/${blogId}/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ content: newComment[blogId] }),
+      });
+      if (res.ok) {
+        setNewComment(prev => ({ ...prev, [blogId]: '' }));
+        fetchComments(blogId);
+      } else {
+        alert("Failed to add comment");
+      }
+    } catch (err) {
+      console.error("Error adding comment:", err);
+    }
+  };
+
+  const handleDeleteComment = async (commentId, blogId) => {
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch(`http://localhost:8000/comments/${commentId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        fetchComments(blogId);
+      } else {
+        alert("Failed to delete comment");
+      }
+    } catch (err) {
+      console.error("Error deleting comment:", err);
+    }
+  };
+
+  const handleReply = async (blogId, parentId) => {
+    const token = localStorage.getItem('token');
+    if (!replyText) return;
+    try {
+      const res = await fetch(`http://localhost:8000/blogs/${blogId}/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ content: replyText, parent_id: parentId }),
+      });
+      if (res.ok) {
+        setReplyText('');
+        setReplyingTo(null);
+        fetchComments(blogId);
+      } else {
+        alert("Failed to reply");
+      }
+    } catch (err) {
+      console.error("Error replying:", err);
+    }
+  };
+
+  const toggleComments = (blogId) => {
+    if (!comments[blogId]) {
+      fetchComments(blogId);
+    }
+    setComments(prev => ({ ...prev, [blogId]: prev[blogId] ? null : prev[blogId] }));
+  };
+
+  const renderComments = (commentsList, blogId, parentId = null) => {
+    return commentsList
+      .filter(comment => comment.parent_comment_id === parentId)
+      .map(comment => (
+        <div key={comment.id} className="comment">
+          <p>{comment.content}</p>
+          <small>User: {comment.username}</small>
+          <button onClick={() => handleDeleteComment(comment.id, blogId)} className="btn-del">Delete</button>
+          <button onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)} className="btn-reply">Reply</button>
+          {replyingTo === comment.id && (
+            <div className="reply-form">
+              <textarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder="Reply..."
+              />
+              <button onClick={() => handleReply(blogId, comment.id)}className="sub-btn">Submit Reply</button>
+              <button onClick={() => setReplyingTo(null)} className="can-btn">Cancel</button>
+            </div>
+          )}
+          {renderComments(commentsList, blogId, comment.id)}
+        </div>
+      ));
+  };
+
   return (
     <Layout>
       <div className="profile-container">
@@ -137,7 +249,25 @@ function Profile() {
                       <div className="blog-actions">
                         <button onClick={() => handleEdit(blog)} className="edit-btn">Edit</button>
                         <button onClick={() => handleDelete(blog.id)} className="delete-btn">Delete</button>
+                        <button onClick={() => toggleComments(blog.id)} className="comments-btn">
+                          {comments[blog.id] ? 'Hide Comments' : 'Show Comments'} ({blog.comments_count || 0})
+                        </button>
                       </div>
+                      {comments[blog.id] && (
+                        <div className="comments-section">
+                          <div className="add-comment">
+                            <textarea
+                              value={newComment[blog.id] || ''}
+                              onChange={(e) => setNewComment(prev => ({ ...prev, [blog.id]: e.target.value }))}
+                              placeholder="Add a comment..."
+                            />
+                            <button onClick={() => handleAddComment(blog.id)} className="post-btn">Post</button>
+                          </div>
+                          <div className="comments-list">
+                            {renderComments(comments[blog.id], blog.id)}
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>

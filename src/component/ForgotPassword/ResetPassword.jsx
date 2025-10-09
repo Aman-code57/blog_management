@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import Input from '../common/Input';
 import './resetpassword.css';
 
 const ResetPassword = () => {
@@ -90,13 +91,23 @@ const ResetPassword = () => {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="newPassword">New Password</label>
-            <input type="password" id="newPassword" value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)} required/>
+            <Input
+              type="password"
+              id="newPassword"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
           </div>
           <div className="form-group">
             <label htmlFor="confirmPassword">Confirm New Password</label>
-            <input type="password" id="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-              required/>
+            <Input
+              type="password"
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
           </div>
           <button type="submit" disabled={loading}>
             {loading ? 'Resetting...' : 'Reset Password'}

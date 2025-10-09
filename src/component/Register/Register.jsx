@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import Input from "../common/Input";
 import "./Register.css";
 
 function Register() {
@@ -81,16 +82,33 @@ function Register() {
       <div className="register-container">
         <h2>Register</h2>
       <form onSubmit={handleSubmit}>
-        <input type="text" name="username" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}
-          onBlur={handleBlur}/>
-        <span>{fieldErrors.username && <p className="error">{fieldErrors.username}</p>}</span>
-        <input type="email" name="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
-          onBlur={handleBlur}/>
-        <span>{fieldErrors.email && <p className="error">{fieldErrors.email}</p>}</span>
-        <input type="password" name="password" placeholder="Password" value={password}
+        <Input
+          type="text"
+          name="username"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          onBlur={handleBlur}
+          error={fieldErrors.username}
+        />
+        <Input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={handleBlur}
+          error={fieldErrors.email}
+        />
+        <Input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
-          onBlur={handleBlur}/>
-        <span>{fieldErrors.password && <p className="error">{fieldErrors.password}</p>}</span>
+          onBlur={handleBlur}
+          error={fieldErrors.password}
+        />
         <button type="submit">Register</button>
       </form>
       <p>

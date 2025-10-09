@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../Homepage/AuthContext";
+import Input from "../common/Input";
 import "./Login.css";
 
 function Login() {
@@ -66,12 +67,24 @@ function Login() {
       <div className="login-container">
         <h2>Login</h2>
       <form onSubmit={handleSubmit}>
-        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}
-          onBlur={validateUsername} required/>
-        {usernameError && <span className="errors">{usernameError}</span>}
-        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
-          onBlur={validatePassword} required/>
-        {passwordError && <span className="errors">{passwordError}</span>}
+        <Input
+          type="text"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          onBlur={validateUsername}
+          error={usernameError}
+          required
+        />
+        <Input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onBlur={validatePassword}
+          error={passwordError}
+          required
+        />
         <button type="submit">Login</button>
         <Link to="/forgot-password">Forgot Password?</Link>
         {error && <p className="errored">{error}</p>}

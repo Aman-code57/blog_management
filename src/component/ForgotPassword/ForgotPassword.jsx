@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Input from "../common/Input";
 import "./forgotpassword.css";
 
 const ForgotPassword = () => {
@@ -58,12 +59,17 @@ const ForgotPassword = () => {
             <label htmlFor="email">
               Email <span className="required">*</span>
             </label>
-            <input
-              ref={emailRef} type="text" id="email" name="email" placeholder="Enter your registered email" value={email}
+            <Input
+              ref={emailRef}
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Enter your registered email"
+              value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={(e) => setError(validateEmail(e.target.value))}
+              error={error}
             />
-            <span className="error">{error}</span>
           </div>
 
           <button type="submit" className="btn-submiteds" disabled={loading}>
